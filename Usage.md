@@ -18,7 +18,7 @@ AEon uses a default reference AF file based on the 1000 Genomes Project if no ot
 - `--population_labels POP_LABEL_FILE`: Provide a file listing the corresponding superpopulation for each population in the AF file. You only need to touch this if you are using your own reference AF file containing new populations - AEon will use `refs/pop2super.txt` by default.
 
 # Outputs
-# ae.csv file
+## ae.csv file
 
 AEon provides estimated ancestry fractions per population to 2 decimal places. For each sample, the fractions across all populations should sum to 1 - however this sum may be slightly off due to rounding error. From analysis on trio (mother/father/child) data:
 
@@ -32,7 +32,7 @@ It is important to bear in mind that ancestral populations are not completely is
 - Superpopulation estimates are more robust, as superpopulations are more easily separated than populations. A superpopulation score > 0.1 is likely significant, even if population-level resolution is ambiguous.
 - The American populations sampled by the 1000 Genomes Project demonstrate some European admixture, in particular the Colombian (CLM) and Puerto Rican (PUR) populations. This is an accurate representation of these present-day population groups, but it does impact their efficacy as reference samples. Since these population samples were used to generate reference allele frequencies, AEon may assign small fractions of American ancestry to individuals with European genetic ancestry when using the default reference file. If your sample scores highly for EUR populations and has a very small fraction of ancestry assigned to either CLM or PUR, treat the AMR estimate with caution. Visualisation can help in these cases. If this small fraction is of particular concern for your investigation, I recommend generating new reference allele frequencies for the American populations based on the HGDP dataset rather than 1000 Genomes.
 
-### ae_sample_stats.csv file
+## ae_sample_stats.csv file
 
 This output file provides some basic information about how samples were processed. For each sample, it provides the following information:
 
@@ -42,7 +42,7 @@ This output file provides some basic information about how samples were processe
 - **NumberMultiAllelic:** Number of ancestry-informative loci with a different variant allele from the one listed in the allele frequency file. All non-reference values are compressed to 1.
 - **LossPerLoci:** Measure of model 'loss' (as returned by `pyro.infer.SVI().step()`) divided by number of loci.
 
-### Visualisation
+## Visualisation
 
 To help visualise the distribution of ancestral populations, Principal Component Analysis was performed on the variant allele frequencies provided in `refs/g1k_allele_freqs.txt`. If you use the flag `--visualisation`, AEon will return one `.png` file per sample in your input VCF, plotting each sample against a backdrop of all the reference samples projected onto the top 3 principal components (PCs). The figure is composed of 3 plots, showing 2 dimensions at a time - PC1 vs PC2 in the top left, PC3 vs PC2 in the top right, and PC1 vs PC3 in the bottom left.
 
