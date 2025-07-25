@@ -5,8 +5,8 @@ AEon estimates fractional population membership for individuals based on their g
 - A reference AF file to compare the samples against.
 
 AEon uses a default reference AF file based on the 1000 Genomes Project if no other reference is specified, meaning that the **only required input is your sample BCF**. _However, you may need to adjust the reference AF file to suit your data:_
-- If your VCF does not cover all regions of the genome (e.g. you only have exome data, or you are testing on a subset of loci), you will need to subset the reference AF file to your regions of coverage. See 'Subsetting the reference file' for details.
-- If you want to estimate genetic ancestry derived from populations outside the 1000 Genomes Project (and have the data available), you can augment the default reference AF file or replace it with your own file in the required format. See 'How to make a new reference file' for details.
+- If your VCF does not cover all regions of the genome (e.g. you only have exome data, or you are testing on a subset of loci), you will need to subset the reference AF file to your regions of coverage. See [Subsetting the reference AF file](https://github.com/GenomicRisk/aeon/wiki/The-Reference-Allele-Frequency-File#subsetting-the-reference-af-file) for details.
+- If you want to estimate genetic ancestry derived from populations outside the 1000 Genomes Project (and have the data available), you can augment the default reference AF file or replace it with your own file in the required format. See [Extending to New Populations](https://github.com/GenomicRisk/aeon/wiki/The-Reference-Allele-Frequency-File#extending-to-new-populations) for details.
 
 ## Optional variables
 - `-o PREFIX`: Prefix for output files. The default is to capture all chars of the input filename before the first underscore e.g. 500-x01_variants_file.vcf -> 500-x01.
@@ -20,17 +20,17 @@ AEon uses a default reference AF file based on the 1000 Genomes Project if no ot
 # Outputs
 ## ae.csv file
 
-AEon provides estimated ancestry fractions per population to 2 decimal places. For each sample, the fractions across all populations should sum to 1 - however this sum may be slightly off due to rounding error. From analysis on trio (mother/father/child) data:
+AEon provides estimated ancestry fractions per population rounded to 2 decimal places. For each sample, the fractions across all populations should sum to 1 - however this sum may be slightly off due to rounding error. This fractional output enables AEon to model admixture. From analysis on trio (mother/father/child) data:
 
 - score > 0.1    -> significant
 - 0.05 < score < 0.1  -> likely significant
 - score < 0.05   -> likely insignificant
 - score < 0.02   -> noise
 
-It is important to bear in mind that ancestral populations are not completely isolated from each other - some populations are more closely related to each other than others due to their historical geographic context, and this is reflected in grouping into _superpopulations_. The `ae.csv` file records which superpopulation each population belongs to, to assist interpretation. Some guidelines:
+It is important to bear in mind that ancestral populations are not completely isolated from each other - some populations are more closely related to each other than others due to their historical geographic context. This population structure is partially modelled by grouping into _superpopulations_. The `ae.csv` file records which superpopulation each population belongs to, to assist interpretation. Some guidelines:
 
 - Superpopulation estimates are more robust, as superpopulations are more easily separated than populations. A superpopulation score > 0.1 is likely significant, even if population-level resolution is ambiguous.
-- The American populations sampled by the 1000 Genomes Project demonstrate some European admixture, in particular the Colombian (CLM) and Puerto Rican (PUR) populations. This is an accurate representation of these present-day population groups, but it does impact their efficacy as reference samples. Since these population samples were used to generate reference allele frequencies, AEon may assign small fractions of American ancestry to individuals with European genetic ancestry when using the default reference file. If your sample scores highly for EUR populations and has a very small fraction of ancestry assigned to either CLM or PUR, treat the AMR estimate with caution. Visualisation can help in these cases. If this small fraction is of particular concern for your investigation, I recommend generating new reference allele frequencies for the American populations based on the HGDP dataset rather than 1000 Genomes.
+- If your sample scores highly for EUR populations and has a very small fraction of ancestry assigned to either CLM or PUR, treat the AMR estimate with caution. This is due to the admixed nature of Latino/Admixed-American populations in the 1000 Genomes reference (see [reference populations](https://github.com/GenomicRisk/aeon/wiki/The-Reference-Allele-Frequency-File#reference-populations)).
 
 ## ae_sample_stats.csv file
 
@@ -44,9 +44,9 @@ This output file provides some basic information about how samples were processe
 
 ## Visualisation
 
-To help visualise the distribution of ancestral populations, Principal Component Analysis was performed on the variant allele frequencies provided in `refs/g1k_allele_freqs.txt`. If you use the flag `--visualisation`, AEon will return one `.png` file per sample in your input VCF, plotting each sample against a backdrop of all the reference samples projected onto the top 3 principal components (PCs). The figure is composed of 3 plots, showing 2 dimensions at a time - PC1 vs PC2 in the top left, PC3 vs PC2 in the top right, and PC1 vs PC3 in the bottom left.
+To help visualise the distribution of ancestral populations, Principal Component Analysis was performed on the variant allele frequencies provided in `refs/g1k_allele_freqs.txt`. If you use the flag `--visualisation`, AEon will return one `.png` file per sample in your input VCF, plotting each sample against a backdrop of all the reference samples projected onto the top 3 principal components (PCs). The figure is composed of 3 plots, showing 2 dimensions at a time - PC1 vs PC2 in the top left, PC3 vs PC2 in the top right, and PC1 vs PC3 in the bottom left. The output for each sample will be saved to `sampleName_PCA_plot.png`.
 
-The output for each sample will be saved to `sampleName_PCA_plot.png`. If your VCF file contains related samples (e.g. parents and child), you can optionally add the `--inheritance` flag, which will plot all input samples on the same figure. In this case, the output file will be named according to the specified output file prefix. The `--inheritance` flag can be used with up to 10 samples in the input file, beyond which the tool will revert to a single plot per sample to avoid cluttered, difficult-to-read plots.
+If your VCF file contains related samples (e.g. parents and child), you can optionally add the `--inheritance` flag, which will plot all input samples on the same figure. In this case, the output file will be named according to the specified output file prefix. The `--inheritance` flag can be used with up to 10 samples in the input file, beyond which the tool will revert to a single plot per sample to avoid cluttered, difficult-to-read plots.
 
 This visualisation can assist with interpretation of unusual cases. It is particularly interesting to observe that cases with admixture are very poorly characterised by PCA, often appearing on the plot outside the known population clusters and closest to an unrelated 'in-between' cluster.
 
