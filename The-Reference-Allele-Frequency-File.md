@@ -10,7 +10,7 @@ Below you will find information on the default reference AF file as well as inst
 
 ## Reference Populations
 
-Allele frequencies from 26 reference populations were obtained using data from [1000 Genomes](https://www.internationalgenome.org/data-portal/data-collection/30x-grch38). These reference populations are grouped into 5 superpopulations: African (AFR), American (AMR), East Asian (EAS), European (EUR) and South Asian (SAS). Due to the dynamic nature of human populations across their historical and geographical contexts, many genetic markers are shared between populations - particularly within the same superpopulation. As such, examining output at the superpopulation level can provide a clearer view of the results.  
+Allele frequencies from 26 reference populations were obtained using the 2504 unrelated individuals from the [1000 Genomes Project Phase 3 Dataset](https://www.internationalgenome.org/data-portal/data-collection/30x-grch38). These 26 reference populations are grouped into 5 superpopulations: African (AFR), American (AMR), East Asian (EAS), European (EUR) and South Asian (SAS). Due to the dynamic nature of human populations across their historical and geographical contexts, many genetic markers are shared between populations - particularly within the same superpopulation. As such, examining output at the superpopulation level can provide a clearer view of the results.
 
 It is worth noting that the American populations sampled by the 1000 Genomes Project demonstrate some European admixture, in particular the Colombian (CLM) and Puerto Rican (PUR) populations. This is an accurate representation of these present-day population groups, but it does impact their use as reference samples. Since these admixed population samples were used to generate reference allele frequencies, AEon may assign small fractions of American ancestry to individuals with European genetic ancestry when using the default reference file. If your sample scores highly for EUR populations and has a very small fraction of ancestry (e.g. <=0.03) assigned to either CLM or PUR, treat the AMR estimate with caution. Visualisation can help in these cases. 
 
@@ -38,7 +38,7 @@ bedtools intersect -a refs/g1k_allele_freqs.txt -b regions.bed -header > subset_
 ```
 You can then run AEon with your subset reference AF file using the `-a` flag:
 ```
-poetry run aeon sample_variants.bcf -o my_output -a subset_AFs.txt
+aeon sample_variants.bcf -o my_output -a subset_AFs.txt
 ```
 
 ## Getting loci directly from your input VCF/BCF
@@ -57,7 +57,7 @@ bedtools intersect -a refs/g1k_allele_freqs.txt -b subset_loci.bed -header > s
 ```
 You can then run AEon with your subset reference AF file using the `-a` flag:
 ```
-poetry run aeon Aeon_example_phase3_1kg_snps.bcf -o my_output -a subset_AFs.txt
+aeon Aeon_example_phase3_1kg_snps.bcf -o my_output -a subset_AFs.txt
 ```
 
 # Extending to new populations
@@ -70,7 +70,7 @@ Once you have added a population to your reference AF file, you will also need t
 
 Once you have done this, you can now run AEon using your new reference AF file with the following command:
 ```
-poetry run aeon sample_variants.bcf -a new_reference_afs.txt --population_labels pops_table.txt -o my_output
+aeon sample_variants.bcf -a new_reference_afs.txt --population_labels pops_table.txt -o my_output
 ```
 
 It is worth noting that the ancestry-informative marker alleles selected for the default reference AF file were chosen based on HW analysis of the 26 1000 Genomes Project populations, and as such, it is possible that they may not be an ideal set for characterising new populations. However, preliminary results from testing with Oceanian populations suggests that these loci are still effective markers when extended to previously unseen populations. If there are particular alleles known to be associated with your population of interest but not present in the default AF file, you can insert a new row for this variant into your reference AF file (note that the reference AF file doesn't _need_ to be ordered by chromosome/position, but keeping it in order will improve the runtime of processing input).
