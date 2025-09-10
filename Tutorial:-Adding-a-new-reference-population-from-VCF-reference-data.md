@@ -11,7 +11,7 @@ The general outline is:
 
 ## 1. Subset your VCF
 ### 1. a) Subset for AEon's loci
-This is required if you are _adding_ new populations to the existing reference file. If you are creating an entirely new reference file without any of the default reference populations, then you can subset for your own marker alleles rather than AEon's list. However, if you are selecting marker alleles apart from those listed in AEon's default reference AF file, then it is your responsibility to ensure they are appropriate and informative for your populations of interest (See 'The 128,097 ancestry-informative loci' for selection criteria).
+This is required if you are _adding_ new populations to the existing reference file. If you are creating an entirely new reference file without any of the default reference populations, then you can subset for your own marker alleles rather than AEon's list. However, if you are selecting marker alleles apart from those listed in AEon's default reference AF file, then it is your responsibility to ensure they are appropriate and informative for your populations of interest (See [The 128,097 ancestry-informative loci](https://github.com/GenomicRisk/aeon/wiki/The-Reference-Allele-Frequency-File#the-128097-ancestry-informative-loci) for selection criteria).
 
 ```shell
 # Create a 'regions' file containing the chromosome/position for AEon's ancestry-informative loci
@@ -75,7 +75,7 @@ from pysam import VariantFile
 # Load in the base dataframe
 base_af_df = pd.read_table("refs/g1k_allele_freqs.txt")
 # **If you want to drop any existing populations, do so here, e.g.
-# base_af_df = base_af_df.drop(columns=['PUR','CLM']
+# base_af_df = base_af_df.drop(columns=['PUR','CLM'])
 
 # For each new population, make a dataframe containing AF information
 new_pops = ['ROHAN','GONDOR','NARNIA']
@@ -133,5 +133,5 @@ NARNIA	NARNIA
 ```
 Congrats! You can now run AEon with your new-and-improved allele frequency file using
 ```shell
-poetry run aeon sample_variants.bcf -a new_reference_afs.txt --population_labels pops_table.txt -o my_output
+aeon sample_variants.bcf -a new_reference_afs.txt --population_labels pops_table.txt -o my_output
 ```
