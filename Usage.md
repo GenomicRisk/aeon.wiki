@@ -1,8 +1,37 @@
 # Inputs
+
+To see all possible input options, run python aeon.py -h:
+```sh
+(my_env)$ python aeon.py -h
+usage: aeon.py [-h] [-a ALLELE_FREQS] [--population_labels POPULATION_LABELS] [-o OUT] [-v] [--inheritance] [--no_visualisation] vcffile
+
+Predict population memberships given a VCF with input samples and known population allele frequencies. Note: any variants present in AF file
+not present in the VCF will be imputed for all samples as homozygous reference.
+
+positional arguments:
+  vcffile               Input VCF (or VCF.GZ or BCF. Compressed files must be indexed.)
+
+options:
+  -h, --help            show this help message and exit
+  -a ALLELE_FREQS, --allele_freqs ALLELE_FREQS
+                        Tab-delimited file containing allele frequencies for each population with one variant per line, and the header line
+                        CHROM START STOP VAR_ID POP1 [POP2 ...]
+  --population_labels POPULATION_LABELS
+                        Tab-delimited file listing populations in allele_freqs file and their corresponding superpopulation, and the header
+                        line: Superpopulation Population
+  -o OUT, --out OUT     PREFIX for output files. Default is to capture all chars of input filename before the first underscore e.g.
+                        500-x01_variants_file.vcf -> 500-x01
+  -t THREADS, --threads THREADS
+                        Number of threads for estimation step
+  -v, --verbose         Run in verbose mode (prints INFO level logs to stderr as well as WARNINGs)
+  --inheritance         Run in inheritance mode - all samples from VCF will be plotted/visualised together. Note: only works for <=10 samples.
+  --visualisation       Output PCA visualisation files.
+```
+
 ## Required input
 AEon estimates fractional population membership for individuals based on their genotype calls and a population-specific allele frequency (AF) reference. As such, the tool at its most basic requires 2 things:
 - An indexed BCF/VCF.GZ file containing genotypes for all samples you wish to test
-- A reference AF file to compare the samples against.
+- A reference AF file to compare the samples against (default or user-supplied).
 
 AEon uses a default reference AF file based on the 1000 Genomes Project if no other reference is specified, meaning that the **only required input is your sample BCF**. _However, you may need to adjust the reference AF file to suit your data:_
 - If your VCF does not cover all regions of the genome (e.g. you only have exome data, or you are testing on a subset of loci), you will need to subset the reference AF file to your regions of coverage. See [Subsetting the reference AF file](https://github.com/GenomicRisk/aeon/wiki/The-Reference-Allele-Frequency-File#subsetting-the-reference-af-file) for details.
@@ -51,3 +80,49 @@ If your VCF file contains related samples (e.g. parents and child), you can opti
 This visualisation can assist with interpretation of unusual cases. It is particularly interesting to observe that cases with admixture are very poorly characterised by PCA, often appearing on the plot outside the known population clusters and closest to an unrelated 'in-between' cluster.
 
 Note that if you use a modified allele frequency file that contains different populations from the default file, this will NOT be reflected in the output plots. Each circular point in the output visualisation represents a sample from the 1000 Genomes dataset, whose coordinates have been pre-computed based on their genotype, NOT generated from the input allele frequency file.
+
+# Example Usage
+
+### For a generic single- or multi-sample VCF from WGS data:
+```sh
+$ aeon sample_variants.bcf -o my_output --visualisation
+```
+Output:
+```
+my_output_ae.csv
+my_output_ae_stats.csv
+sample1_PCA_plot.png
+[sample2_PCA_plot.png ...]
+```
+
+### For a region-bound VCF: (e.g. data generated from WES)
+
+If your VCF does not cover the whole genome, e.g. the data was generated with Whole Exome Sequencing, you will want to subset the reference AF file to your regions of coverage. Using a bed file containing your regions of interest, you can easily do this using bedtools (tested with bedtools v2.31.0; installation instructions [here](https://bedtools.readthedocs.io/en/latest/content/installation.html)) and the following command:
+```
+(my_env) $ bedtools intersect -a refs/g1k_allele_freqs.txt -b regions.bed -header > intersected_AFs.txt
+(my_env) $ aeon sample_variants.bcf -o my_output -a intersected_AFs.txt
+```
+
+### For a duo/trio/multi-sample VCF:
+You can choose to visualise all of your samples on the same PCA plot. This works for up to 10 samples.
+```
+$ aeon sample_variants.bcf -o my_output --inheritance --visualisation
+```
+### Without a specified output file prefix (use with caution):
+
+It is possible not to specify an output file prefix. All characters before the first _ in the input VCF filename will be used as a prefix.
+```
+$ aeon prefix_example_sample_variants.bcf --visualisation
+```
+Output:
+```
+prefix_ae.csv
+prefix_ae_stats.csv
+sample1_PCA_plot.png
+[sample2_PCA_plot.png ...]
+```
+### With an alternative reference AF file:
+```
+$ aeon sample_variants.bcf -a reference_afs.txt --population_labels pops_table.txt -o my_output
+```
+See [Extending to New Populations](https://github.com/GenomicRisk/aeon/wiki/The-Reference-Allele-Frequency-File#extending-to-new-populations) for information regarding the format of reference_afs.txt and pops_table.txt.
