@@ -64,6 +64,8 @@ aeon Aeon_example_phase3_1kg_snps.bcf -o my_output -a subset_AFs.txt
 
 ## Adding more populations to the reference file
 
+### From Allele Frequencies
+
 If you have access to allele frequencies from new populations, you can easily add them to the reference file by pasting an additional column at the end of the existing tab-delimited file. The first row of your column should contain a population identifier (e.g. 'FIN' for Finnish), while the following rows contain the allele frequency in that population for the corresponding SNP. You can find the exact locus and variant referred to in each row from the first 4 columns in the reference file: `CHROM    START    STOP    VAR_ID`. See `g1k_allele_freqs.txt` in the refs directory for further clarification.
 
 Once you have added a population to your reference AF file, you will also need to add this population to the tabular 'population labels' file. This file contains the superpopulation assignment for each population. If the population you are adding is itself a superpopulation, simply use the same population identifier in both the population and superpopulation column. See `pop2super.txt` in the refs directory for format.
@@ -75,7 +77,9 @@ aeon sample_variants.bcf -a new_reference_afs.txt --population_labels pops_table
 
 It is worth noting that the ancestry-informative marker alleles selected for the default reference AF file were chosen based on HW analysis of the 26 1000 Genomes Project populations, and as such, it is possible that they may not be an ideal set for characterising new populations. However, preliminary results from testing with Oceanian populations suggests that these loci are still effective markers when extended to previously unseen populations. If there are particular alleles known to be associated with your population of interest but not present in the default AF file, you can insert a new row for this variant into your reference AF file (note that the reference AF file doesn't _need_ to be ordered by chromosome/position, but keeping it in order will improve the runtime of processing input).
 
-#TODO: step-by-step tutorial of going from population sample VCF to inclusion in reference file.
+### From VCF data
+
+If, rather than having access to Allele Frequencies for the population you want to add, you have full VCFs containing genotypes of individuals from your population of interest, I have created a tutorial that explains how to go from VCF reference data -> allele frequencies -> an updated reference file compatible with AEon [here](https://github.com/GenomicRisk/aeon/wiki/Tutorial:-Adding-a-new-reference-population-from-VCF-reference-data). This tutorial makes use of general CLI tools, `bcftools` and `python`. Note it is possible to do without `python` for an experienced CLI user.
 
 ## Making a new reference file
 
